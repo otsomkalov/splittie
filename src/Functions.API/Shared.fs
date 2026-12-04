@@ -36,7 +36,10 @@ let validateUser (authService: IAuthenticationService) : HttpRequest -> Task<Res
       >> Option.bind (_.Name >> Option.ofObj)
     )
     |> TaskOption.map (fun userId -> { UserId = UserId userId })
-    |> Task.map (Result.ofOption RequestError.Unauthorized)
+    |> Task.map (function
+      | Some user -> Ok user
+      | None -> Error RequestError.Unauthorized
+    )
 
 [<CLIMutable>]
 type KeycloakSettings =

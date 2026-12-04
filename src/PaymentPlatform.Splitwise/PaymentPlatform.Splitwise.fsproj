@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net9.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
 
@@ -11,7 +11,7 @@
 
   <ItemGroup>
     <PackageReference Include="Splitwise" Version="0.1.2"/>
-    <PackageReference Include="otsom.fs.Extensions" Version="0.1.5"/>
+    <PackageReference Include="otsom.fs.Extensions" Version="0.2.1" />
   </ItemGroup>
 
   <ItemGroup>
