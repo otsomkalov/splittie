@@ -36,20 +36,26 @@ let validateUser (authService: IAuthenticationService) : HttpRequest -> Task<Res
       >> Option.bind (_.Name >> Option.ofObj)
     )
     |> TaskOption.map (fun userId -> { UserId = UserId userId })
-    |> Task.map (Result.ofOption RequestError.Unauthorized)
+    |> Task.map (function
+      | Some user -> Ok user
+      | None -> Error RequestError.Unauthorized)
 
 [<CLIMutable>]
 type KeycloakSettings =
-  { Domain: string
+  {
+    Domain: string
     Realm: string
-    Broker: string }
+    Broker: string
+  }
 
   static member SectionName = "Keycloak"
 
 [<CLIMutable>]
 type TokenResponse =
-  { [<JsonPropertyName "access_token">]
-    AccessToken: string }
+  {
+    [<JsonPropertyName "access_token">]
+    AccessToken: string
+  }
 
 type SpltwisePaymentPlatformFactory
   (

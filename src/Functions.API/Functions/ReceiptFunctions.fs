@@ -57,10 +57,12 @@ type ReceiptFunctions
             do! blob.UploadAsync(imageStream, blobHeaders) |> Task.ignore
 
             let newReceipt: Receipt.New =
-              { Id = ReceiptId(id)
+              {
+                Id = ReceiptId(id)
                 FileName = blobName
                 UserId = user.UserId
-                Date = System.DateTime.UtcNow }
+                Date = System.DateTime.UtcNow
+              }
 
             do! receiptRepo.Save(New newReceipt)
 
@@ -119,23 +121,27 @@ type ReceiptFunctions
         match result with
         | Ok parseResult ->
           let parsedReceipt: Receipt.Parsed =
-            { Id = newReceipt.Id
+            {
+              Id = newReceipt.Id
               Store = parseResult.Store
               UserId = newReceipt.UserId
               Date = parseResult.Date
               FileName = newReceipt.FileName
               Items = parseResult.Items
-              Fees = parseResult.Fees }
+              Fees = parseResult.Fees
+            }
 
           do! receiptRepo.Save(Parsed parsedReceipt)
 
           return ()
         | Error _ ->
           let unparsedReceipt: Receipt.Unparsed =
-            { Id = newReceipt.Id
+            {
+              Id = newReceipt.Id
               FileName = newReceipt.FileName
               UserId = newReceipt.UserId
-              Date = newReceipt.Date }
+              Date = newReceipt.Date
+            }
 
           do! receiptRepo.Save(Unparsed unparsedReceipt)
 

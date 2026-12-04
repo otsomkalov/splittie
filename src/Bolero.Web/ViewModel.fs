@@ -12,44 +12,58 @@ module ViewModel =
     type Person = { Id: string; Name: string }
 
     type PersonValue =
-      { PersonId: string
+      {
+        PersonId: string
         Share: int
-        Price: decimal }
+        Price: decimal
+      }
 
     type ItemRow =
-      { Id: ItemId
+      {
+        Id: ItemId
         Name: string
         Values: PersonValue list
         TotalAmount: decimal
         IsWarning: bool
-        IsSuccess: bool }
+        IsSuccess: bool
+      }
 
     type FeeRow =
-      { Id: FeeId
+      {
+        Id: FeeId
         Type: string
         Values: PersonValue list
-        TotalAmount: decimal }
+        TotalAmount: decimal
+      }
 
     type ItemsSubtotalRow =
-      { Values: PersonValue list
-        TotalAmount: decimal }
+      {
+        Values: PersonValue list
+        TotalAmount: decimal
+      }
 
     type FeesSubtotalRow =
-      { Values: PersonValue list
-        TotalAmount: decimal }
+      {
+        Values: PersonValue list
+        TotalAmount: decimal
+      }
 
     type TotalRow =
-      { Values: PersonValue list
-        TotalAmount: decimal }
+      {
+        Values: PersonValue list
+        TotalAmount: decimal
+      }
 
     type State =
-      { Store: string
+      {
+        Store: string
         People: Person list
         Items: ItemRow list
         ItemsSubtotal: ItemsSubtotalRow
         Fees: FeeRow list
         FeesSubtotal: FeesSubtotalRow
-        Total: TotalRow }
+        Total: TotalRow
+      }
 
     let from (receipt: Receipt.Parsed) (people: Person list) (shares: Map<ItemId * string, int>) =
       let mapItem =
@@ -71,16 +85,20 @@ module ViewModel =
                 else
                   (item.Amount / decimal totalShares) * decimal share
 
-              { PersonId = p.Id
+              {
+                PersonId = p.Id
                 Share = share
-                Price = price })
+                Price = price
+              })
 
-          { Id = itemId
+          {
+            Id = itemId
             Name = item.Name
             Values = values
             TotalAmount = item.Amount
             IsWarning = totalShares = 0
-            IsSuccess = totalShares <> 0 && values |> List.forall (fun v -> v.Share <> 0) }
+            IsSuccess = totalShares <> 0 && values |> List.forall (fun v -> v.Share <> 0)
+          }
 
       let itemRows = receipt.Items |> List.map mapItem
 
@@ -96,9 +114,11 @@ module ViewModel =
           let shareTotal = personValues |> List.sumBy _.Share
           let priceTotal = personValues |> List.sumBy _.Price
 
-          { PersonId = p.Id
+          {
+            PersonId = p.Id
             Share = shareTotal
-            Price = priceTotal })
+            Price = priceTotal
+          })
 
       let feeRows =
         receipt.Fees
@@ -118,14 +138,18 @@ module ViewModel =
                 else
                   (itemPriceTotal / totalItemsAmount) * fee.Amount
 
-              { PersonId = p.Id
+              {
+                PersonId = p.Id
                 Share = 0
-                Price = feePrice })
+                Price = feePrice
+              })
 
-          { Id = feeId
+          {
+            Id = feeId
             Type = fee.Type
             Values = values
-            TotalAmount = fee.Amount })
+            TotalAmount = fee.Amount
+          })
 
       let feesSubtotalValues =
         people
@@ -134,9 +158,11 @@ module ViewModel =
             feeRows
             |> List.sumBy (fun row -> (row.Values |> List.find (fun v -> v.PersonId = p.Id)).Price)
 
-          { PersonId = p.Id
+          {
+            PersonId = p.Id
             Share = 0
-            Price = priceTotal })
+            Price = priceTotal
+          })
 
       let totalValues =
         people
@@ -150,25 +176,35 @@ module ViewModel =
           let shareTotal =
             (itemsSubtotalValues |> List.find (fun v -> v.PersonId = p.Id)).Share
 
-          { PersonId = p.Id
+          {
+            PersonId = p.Id
             Share = shareTotal
-            Price = itemPriceTotal + feesPriceTotal })
+            Price = itemPriceTotal + feesPriceTotal
+          })
 
       let totalFeesAmount = receipt.Fees |> List.sumBy _.Amount
 
-      { Store = receipt.Store
+      {
+        Store = receipt.Store
         People = people
         Items = itemRows
         ItemsSubtotal =
-          { Values = itemsSubtotalValues
-            TotalAmount = totalItemsAmount }
+          {
+            Values = itemsSubtotalValues
+            TotalAmount = totalItemsAmount
+          }
         Fees = feeRows
         FeesSubtotal =
-          { Values = feesSubtotalValues
-            TotalAmount = totalFeesAmount }
+          {
+            Values = feesSubtotalValues
+            TotalAmount = totalFeesAmount
+          }
         Total =
-          { Values = totalValues
-            TotalAmount = totalItemsAmount + totalFeesAmount } }
+          {
+            Values = totalValues
+            TotalAmount = totalItemsAmount + totalFeesAmount
+          }
+      }
 
     let private recalculate (state: State) =
       let itemRows =
@@ -190,7 +226,8 @@ module ViewModel =
           { row with
               Values = values
               IsWarning = totalShares = 0
-              IsSuccess = totalShares <> 0 && values |> List.forall (fun v -> v.Share <> 0) })
+              IsSuccess = totalShares <> 0 && values |> List.forall (fun v -> v.Share <> 0)
+          })
 
       let itemsSubtotalValues =
         state.People
@@ -202,9 +239,11 @@ module ViewModel =
           let shareTotal = personValues |> List.sumBy _.Share
           let priceTotal = personValues |> List.sumBy _.Price
 
-          { PersonId = p.Id
+          {
+            PersonId = p.Id
             Share = shareTotal
-            Price = priceTotal })
+            Price = priceTotal
+          })
 
       let itemsSubtotalTotalAmount = itemRows |> List.sumBy _.TotalAmount
 
@@ -223,9 +262,11 @@ module ViewModel =
                 else
                   (itemPriceTotal / itemsSubtotalTotalAmount) * fee.TotalAmount
 
-              { PersonId = p.Id
+              {
+                PersonId = p.Id
                 Share = 0
-                Price = feePrice })
+                Price = feePrice
+              })
 
           { fee with Values = values })
 
@@ -236,9 +277,11 @@ module ViewModel =
             feeRows
             |> List.sumBy (fun row -> (row.Values |> List.find (fun v -> v.PersonId = p.Id)).Price)
 
-          { PersonId = p.Id
+          {
+            PersonId = p.Id
             Share = 0
-            Price = priceTotal })
+            Price = priceTotal
+          })
 
       let feesSubtotalTotalAmount = feeRows |> List.sumBy _.TotalAmount
 
@@ -254,22 +297,31 @@ module ViewModel =
           let shareTotal =
             (itemsSubtotalValues |> List.find (fun v -> v.PersonId = p.Id)).Share
 
-          { PersonId = p.Id
+          {
+            PersonId = p.Id
             Share = shareTotal
-            Price = Math.Round(itemPriceTotal + feesPriceTotal, MidpointRounding.AwayFromZero) })
+            Price = Math.Round(itemPriceTotal + feesPriceTotal, MidpointRounding.AwayFromZero)
+          })
 
       { state with
           Items = itemRows
           ItemsSubtotal =
-            { Values = itemsSubtotalValues
-              TotalAmount = itemsSubtotalTotalAmount }
+            {
+              Values = itemsSubtotalValues
+              TotalAmount = itemsSubtotalTotalAmount
+            }
           Fees = feeRows
           FeesSubtotal =
-            { Values = feesSubtotalValues
-              TotalAmount = feesSubtotalTotalAmount }
+            {
+              Values = feesSubtotalValues
+              TotalAmount = feesSubtotalTotalAmount
+            }
           Total =
-            { Values = totalValues
-              TotalAmount = (totalValues |> List.sumBy _.Price) } }
+            {
+              Values = totalValues
+              TotalAmount = (totalValues |> List.sumBy _.Price)
+            }
+      }
 
     let updateShare (itemId: ItemId) (personId: string) (share: int) (state: State) =
       let newItems =
@@ -303,9 +355,13 @@ module ViewModel =
       let mapValues =
         fun (values: PersonValue list) ->
           values
-          @ [ { PersonId = person.Id
-                Share = 0
-                Price = 0.0M } ]
+          @ [
+            {
+              PersonId = person.Id
+              Share = 0
+              Price = 0.0M
+            }
+          ]
 
       { state with
           People = newPeople
@@ -313,40 +369,49 @@ module ViewModel =
             state.Items
             |> List.map (fun row ->
               { row with
-                  Values = mapValues row.Values })
+                  Values = mapValues row.Values
+              })
           Fees =
             state.Fees
             |> List.map (fun row ->
               { row with
-                  Values = mapValues row.Values })
+                  Values = mapValues row.Values
+              })
           ItemsSubtotal.Values = mapValues state.ItemsSubtotal.Values
           FeesSubtotal.Values = mapValues state.FeesSubtotal.Values
-          Total.Values = mapValues state.Total.Values }
+          Total.Values = mapValues state.Total.Values
+      }
       |> recalculate
 
     let addItem (state: State) =
       let newId = ItemId(Guid.NewGuid().ToString())
 
       let newItem =
-        { Id = newId
+        {
+          Id = newId
           Name = "New Item"
           Values =
             state.People
             |> List.map (fun p ->
-              { PersonId = p.Id
+              {
+                PersonId = p.Id
                 Share = 0
-                Price = 0.0M })
+                Price = 0.0M
+              })
           TotalAmount = 0.0M
           IsWarning = true
-          IsSuccess = false }
+          IsSuccess = false
+        }
 
       { state with
-          Items = state.Items @ [ newItem ] }
+          Items = state.Items @ [ newItem ]
+      }
       |> recalculate
 
     let removeItem (itemId: ItemId) (state: State) =
       { state with
-          Items = state.Items |> List.filter (fun i -> i.Id <> itemId) }
+          Items = state.Items |> List.filter (fun i -> i.Id <> itemId)
+      }
       |> recalculate
 
     let updateItem (itemId: ItemId) (name: string) (amount: decimal) (state: State) =
@@ -356,7 +421,8 @@ module ViewModel =
           if i.Id = itemId then
             { i with
                 Name = name
-                TotalAmount = amount }
+                TotalAmount = amount
+            }
           else
             i)
 
@@ -365,25 +431,31 @@ module ViewModel =
       { state with
           Items = newItems
           ItemsSubtotal.TotalAmount = newItemsSubtotalAmount
-          Total.TotalAmount = newItemsSubtotalAmount + state.FeesSubtotal.TotalAmount }
+          Total.TotalAmount = newItemsSubtotalAmount + state.FeesSubtotal.TotalAmount
+      }
       |> recalculate
 
     let addFee (state: State) =
       let newId = FeeId(Guid.NewGuid().ToString())
 
       let newFee =
-        { Id = newId
+        {
+          Id = newId
           Type = "New Fee"
           Values =
             state.People
             |> List.map (fun p ->
-              { PersonId = p.Id
+              {
+                PersonId = p.Id
                 Share = 0
-                Price = 0.0M })
-          TotalAmount = 0.0M }
+                Price = 0.0M
+              })
+          TotalAmount = 0.0M
+        }
 
       { state with
-          Fees = state.Fees @ [ newFee ] }
+          Fees = state.Fees @ [ newFee ]
+      }
       |> recalculate
 
     let removeFee (feeId: FeeId) (state: State) =
@@ -393,7 +465,8 @@ module ViewModel =
       { state with
           Fees = newFees
           FeesSubtotal.TotalAmount = newFeesSubtotalAmount
-          Total.TotalAmount = state.ItemsSubtotal.TotalAmount + newFeesSubtotalAmount }
+          Total.TotalAmount = state.ItemsSubtotal.TotalAmount + newFeesSubtotalAmount
+      }
       |> recalculate
 
     let updateFee (feeId: FeeId) (newType: string) (amount: decimal) (state: State) =
@@ -403,7 +476,8 @@ module ViewModel =
           if f.Id = feeId then
             { f with
                 Type = newType
-                TotalAmount = amount }
+                TotalAmount = amount
+            }
           else
             f)
 
@@ -412,5 +486,6 @@ module ViewModel =
       { state with
           Fees = newFees
           FeesSubtotal.TotalAmount = newFeesSubtotalAmount
-          Total.TotalAmount = state.ItemsSubtotal.TotalAmount + newFeesSubtotalAmount }
+          Total.TotalAmount = state.ItemsSubtotal.TotalAmount + newFeesSubtotalAmount
+      }
       |> recalculate

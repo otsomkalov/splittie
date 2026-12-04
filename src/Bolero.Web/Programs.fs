@@ -70,15 +70,19 @@ module Receipt =
   [<RequireQualifiedAccess>]
   module Details =
     type Model =
-      { ReceiptId: ReceiptId
+      {
+        ReceiptId: ReceiptId
         People: Person list
         Grid: ViewModel.ReceiptGridState.State option
-        IsEditMode: bool }
+        IsEditMode: bool
+      }
 
     module Item =
       type RowModel =
-        { Row: ViewModel.ReceiptGridState.ItemRow
-          IsEditMode: bool }
+        {
+          Row: ViewModel.ReceiptGridState.ItemRow
+          IsEditMode: bool
+        }
 
       type Message =
         | Add
@@ -110,11 +114,13 @@ module Receipt =
       let internal render (row: ViewModel.ReceiptGridState.ItemRow) isEditMode (dispatch: Message -> unit) =
         tr {
           attr.``class`` (
-            [ "align-middle"
+            [
+              "align-middle"
               if row.IsWarning then
                 "table-warning"
               elif row.IsSuccess then
-                "table-success" ]
+                "table-success"
+            ]
             |> String.concat " "
           )
 
@@ -192,8 +198,10 @@ module Receipt =
 
     module Fee =
       type RowModel =
-        { Row: ViewModel.ReceiptGridState.FeeRow
-          IsEditMode: bool }
+        {
+          Row: ViewModel.ReceiptGridState.FeeRow
+          IsEditMode: bool
+        }
 
       type Message =
         | Add
@@ -294,7 +302,8 @@ module Receipt =
 
           { model with
               People = newPeople
-              Grid = grid },
+              Grid = grid
+          },
           Cmd.none
         | Add ->
           let newId = Guid.NewGuid().ToString() |> PersonId
@@ -305,13 +314,16 @@ module Receipt =
             model.Grid
             |> Option.map (
               ViewModel.ReceiptGridState.addPerson
-                { ViewModel.ReceiptGridState.Person.Id = person.Id.Value
-                  ViewModel.ReceiptGridState.Person.Name = person.Name }
+                {
+                  ViewModel.ReceiptGridState.Person.Id = person.Id.Value
+                  ViewModel.ReceiptGridState.Person.Name = person.Name
+                }
             )
 
           { model with
               People = newPeople
-              Grid = grid },
+              Grid = grid
+          },
           Cmd.none
 
     module Receipt =
@@ -326,8 +338,10 @@ module Receipt =
           let people =
             model.People
             |> List.map (fun p ->
-              { ViewModel.ReceiptGridState.Person.Id = p.Id.Value
-                ViewModel.ReceiptGridState.Person.Name = p.Name })
+              {
+                ViewModel.ReceiptGridState.Person.Id = p.Id.Value
+                ViewModel.ReceiptGridState.Person.Name = p.Name
+              })
 
           let grid = ViewModel.ReceiptGridState.from receipt people Map.empty
 
@@ -349,17 +363,20 @@ module Receipt =
 
     let init receiptId =
       fun _ ->
-        { ReceiptId = receiptId
+        {
+          ReceiptId = receiptId
           People = [ { Id = PersonId "1"; Name = "Me" } ]
           Grid = None
-          IsEditMode = false },
+          IsEditMode = false
+        },
         Cmd.batch [ Cmd.ofMsg (ReceiptMsg(Receipt.Message.Load receiptId)) ]
 
     let update (env: #IGetReceipt & #IExportReceiptTableAsImage & #IShowNotification) msg model =
       match msg with
       | ToggleEditMode ->
         { model with
-            IsEditMode = not model.IsEditMode },
+            IsEditMode = not model.IsEditMode
+        },
         Cmd.none
       | ImageExport(Start receiptId) ->
         model,
@@ -649,8 +666,10 @@ module Receipt =
                 forEach grid.Items
                 <| fun itemRow ->
                   let itemRowModel: Item.RowModel =
-                    { Row = itemRow
-                      IsEditMode = model.IsEditMode }
+                    {
+                      Row = itemRow
+                      IsEditMode = model.IsEditMode
+                    }
 
                   ecomp<Item.RowComponent, Item.RowModel, Item.Message> itemRowModel (ItemMsg >> dispatch) { attr.key itemRow.Id }
 
@@ -659,8 +678,10 @@ module Receipt =
                 forEach grid.Fees
                 <| fun feeRow ->
                   let feeRowModel: Fee.RowModel =
-                    { Row = feeRow
-                      IsEditMode = model.IsEditMode }
+                    {
+                      Row = feeRow
+                      IsEditMode = model.IsEditMode
+                    }
 
                   ecomp<Fee.RowComponent, Fee.RowModel, Fee.Message> feeRowModel (FeeMsg >> dispatch) { attr.key feeRow.Id }
 

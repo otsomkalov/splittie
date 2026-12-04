@@ -10,7 +10,9 @@ type SplitwisePaymentPlatform(client: ISplitwiseClient) =
       client.Friend.ListAsync()
       |> Task.map (
         Seq.map (fun f ->
-          { Id = string f.Id
-            Name = sprintf "%s %s" f.FirstName f.LastName })
+          {
+            Id = string f.Id
+            Name = sprintf "%s %s" f.FirstName f.LastName
+          })
         >> List.ofSeq
       )

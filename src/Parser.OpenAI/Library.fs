@@ -17,9 +17,11 @@ module JSON =
 
 [<CLIMutable>]
 type OpenAISettings =
-  { Endpoint: string
+  {
+    Endpoint: string
     Key: string
-    Model: string }
+    Model: string
+  }
 
   static member SectionName = "OpenAI"
 
@@ -30,15 +32,18 @@ type OpenAIReceiptParser(chatClient: ChatClient, logger: ILogger<OpenAIReceiptPa
   interface IReceiptParser with
     member this.Parse(imageUri) =
       task {
-        let! schemaBytes = File.ReadAllBytesAsync(Path.Combine(AppContext.BaseDirectory, "schema.json"))
+        let! schemaBytes =
+          File.ReadAllBytesAsync(Path.Combine(AppContext.BaseDirectory, "schema.json"))
 
         let responseFormat =
           ChatResponseFormat.CreateJsonSchemaFormat("response_schema", BinaryData.FromBytes(schemaBytes), jsonSchemaIsStrict = true)
 
         let message: ChatMessage =
           UserChatMessage(
-            [ ChatMessageContentPart.CreateTextPart(Prompt)
-              ChatMessageContentPart.CreateImagePart(imageUri) ]
+            [
+              ChatMessageContentPart.CreateTextPart(Prompt)
+              ChatMessageContentPart.CreateImagePart(imageUri)
+            ]
           )
 
         let completionOptions = ChatCompletionOptions(ResponseFormat = responseFormat)
