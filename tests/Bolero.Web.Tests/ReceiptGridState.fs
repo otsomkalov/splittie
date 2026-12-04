@@ -11,19 +11,27 @@ type ReceiptGridState() =
     [ { Id = "person1"; Name = "Person 1" }; { Id = "person2"; Name = "Person 2" } ]
 
   let receipt: Receipt.Parsed =
-    { Id = ReceiptId "receipt1"
+    {
+      Id = ReceiptId "receipt1"
       Store = "Store 1"
       FileName = "receipt1.jpg"
       UserId = Mocks.userId
       Date = DateTime.Now
       Items =
-        [ { Name = "Item 1"
+        [
+          {
+            Name = "Item 1"
             Quantity = 1
-            Amount = 10m }
-          { Name = "Item 2"
+            Amount = 10m
+          }
+          {
+            Name = "Item 2"
             Quantity = 1
-            Amount = 20m } ]
-      Fees = [ { Type = "Service Fee"; Amount = 3m } ] }
+            Amount = 20m
+          }
+        ]
+      Fees = [ { Type = "Service Fee"; Amount = 3m } ]
+    }
 
   [<Fact>]
   member _.``from should initialize state correctly with no shares``() =
@@ -156,8 +164,10 @@ type ReceiptGridState() =
     let state = ViewModel.ReceiptGridState.from receipt people Map.empty
 
     let newPerson =
-      { ViewModel.ReceiptGridState.Person.Id = "person3"
-        ViewModel.ReceiptGridState.Person.Name = "Person 3" }
+      {
+        ViewModel.ReceiptGridState.Person.Id = "person3"
+        ViewModel.ReceiptGridState.Person.Name = "Person 3"
+      }
 
     let newState = state |> ViewModel.ReceiptGridState.addPerson newPerson
 

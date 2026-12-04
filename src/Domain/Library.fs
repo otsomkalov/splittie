@@ -16,32 +16,40 @@ type UserId =
 [<RequireQualifiedAccess>]
 module Receipt =
   type Item =
-    { Name: string
+    {
+      Name: string
       Quantity: int
-      Amount: decimal }
+      Amount: decimal
+    }
 
   type Fee = { Type: string; Amount: decimal }
 
   type New =
-    { Id: ReceiptId
+    {
+      Id: ReceiptId
       FileName: string
       UserId: UserId
-      Date: DateTime }
+      Date: DateTime
+    }
 
   type Parsed =
-    { Id: ReceiptId
+    {
+      Id: ReceiptId
       Store: string
       FileName: string
       UserId: UserId
       Date: DateTime
       Items: Item list
-      Fees: Fee list }
+      Fees: Fee list
+    }
 
   type Unparsed =
-    { Id: ReceiptId
+    {
+      Id: ReceiptId
       FileName: string
       UserId: UserId
-      Date: DateTime }
+      Date: DateTime
+    }
 
   type ParsingError = ParsingError of string
 
@@ -61,10 +69,12 @@ type GetError =
   | Access
 
 type ParsingResult =
-  { Store: string
+  {
+    Store: string
     Date: DateTime
     Items: Receipt.Item list
-    Fees: Receipt.Fee list }
+    Fees: Receipt.Fee list
+  }
 
 type IReceiptParser =
   abstract Parse: Uri -> Task<Result<ParsingResult, string>>

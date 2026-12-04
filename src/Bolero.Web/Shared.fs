@@ -17,7 +17,9 @@ module Loading =
     }
 
 let getCellClass (value: decimal) =
-  [ "text-end"
+  [
+    "text-end"
     if value > 0.0M then
-      "table-success" ]
+      "table-success"
+  ]
   |> String.concat " "

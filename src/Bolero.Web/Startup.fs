@@ -34,7 +34,8 @@ type Env(httpClientFactory: IHttpClientFactory, toastService: ToastService, logg
     member this.GetReceipt(ReceiptId receiptId) =
       task {
         try
-          let! result = client.GetFromJsonAsync<Receipt>($"{receiptsRoute}/{receiptId}", JSON.SerializerOptions)
+          let! result =
+            client.GetFromJsonAsync<Receipt>($"{receiptsRoute}/{receiptId}", JSON.SerializerOptions)
 
           return Some result
         with
@@ -59,7 +60,8 @@ type Env(httpClientFactory: IHttpClientFactory, toastService: ToastService, logg
 
         logger.LogInformation("Receipt uploaded successfully, {Status}", result.StatusCode)
 
-        let! response = result.Content.ReadFromJsonAsync<UploadReceiptResponse>(JSON.SerializerOptions)
+        let! response =
+          result.Content.ReadFromJsonAsync<UploadReceiptResponse>(JSON.SerializerOptions)
 
         return ReceiptId(response.Id)
       }

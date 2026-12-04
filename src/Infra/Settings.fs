@@ -2,6 +2,8 @@
 
 [<CLIMutable>]
 type DatabaseSettings =
-  { Name: string }
+  {
+    Name: string
+  }
 
   static member SectionName = "Database"
