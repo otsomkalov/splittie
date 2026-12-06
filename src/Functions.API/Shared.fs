@@ -8,37 +8,16 @@ open System.Net.Http
 open System.Net.Http.Headers
 open System.Net.Http.Json
 open System.Text.Json.Serialization
-open System.Threading.Tasks
 open Domain
 open FsToolkit.ErrorHandling
-open Microsoft.AspNetCore.Authentication
-open Microsoft.AspNetCore.Authentication.JwtBearer
 open Microsoft.AspNetCore.Http
 open Microsoft.Extensions.Options
-open otsom.fs.Extensions
 
 type ValidationError = { Member: string; Error: string }
 
 type RequestError<'a> =
-  | Unauthorized
   | Validation of ValidationError list
   | OperationError of 'a
-
-type TokenUser = { UserId: UserId }
-
-let validateUser (authService: IAuthenticationService) : HttpRequest -> Task<Result<TokenUser, RequestError<_>>> =
-  fun req ->
-    authService.AuthenticateAsync(req.HttpContext, JwtBearerDefaults.AuthenticationScheme)
-    |> Task.map (
-      Option.someIf _.Succeeded
-      >> Option.bind (_.Principal >> Option.ofObj)
-      >> Option.bind (_.Identity >> Option.ofObj)
-      >> Option.bind (_.Name >> Option.ofObj)
-    )
-    |> TaskOption.map (fun userId -> { UserId = UserId userId })
-    |> Task.map (function
-      | Some user -> Ok user
-      | None -> Error RequestError.Unauthorized)
 
 [<CLIMutable>]
 type KeycloakSettings =
@@ -56,6 +35,9 @@ type TokenResponse =
     [<JsonPropertyName "access_token">]
     AccessToken: string
   }
+
+type HttpRequest with
+  member this.UserId = this.Headers["X-MS-CLIENT-PRINCIPAL-ID"] |> string |> UserId
 
 type SpltwisePaymentPlatformFactory
   (
@@ -98,5 +80,5 @@ type SpltwisePaymentPlatformFactory
           return! None
       }
 
-let spltwisePaymentPlatformFactory keycloakOptions httpClientFactory logger =
+let splitwisePaymentPlatformFactory keycloakOptions httpClientFactory logger =
   fun request -> SpltwisePaymentPlatformFactory(keycloakOptions, httpClientFactory, logger, request) :> IPaymentPlatformFactory

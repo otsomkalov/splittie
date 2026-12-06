@@ -1,12 +1,12 @@
-variable "jwt-audience" {
+variable "oauth-keycloak-api-configuration-endpoint" {
   type = string
 }
 
-variable "jwt-authority" {
+variable "oauth-keycloak-api-client-id" {
   type = string
 }
 
-variable "jwt-issuer" {
+variable "oauth-keycloak-api-client-secret" {
   type = string
 }
 

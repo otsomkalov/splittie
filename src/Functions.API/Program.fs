@@ -54,13 +54,6 @@ let private configureServices (builder: FunctionsApplicationBuilder) =
   services.AddApplicationInsightsTelemetryWorkerService()
   services.ConfigureFunctionsApplicationInsights()
 
-  services
-    .AddAuthentication()
-    .AddJwtBearer(fun opts ->
-      opts.TokenValidationParameters.NameClaimType <- ClaimTypes.NameIdentifier
-
-      ())
-
   services |> Startup.addInfra cfg |> Startup.addOpenAIParser cfg
 
   services.Configure<ImageSettings>(cfg.GetRequiredSection ImageSettings.SectionName)
@@ -76,7 +69,7 @@ let private configureServices (builder: FunctionsApplicationBuilder) =
       ()
   )
 
-  services.BuildSingleton<_, _, _>(spltwisePaymentPlatformFactory)
+  services.BuildSingleton<_, _, _>(splitwisePaymentPlatformFactory)
 
   services.AddMvcCore().AddJsonOptions(fun opts -> JSON.FsharpOptions.AddToJsonSerializerOptions opts.JsonSerializerOptions)
 
