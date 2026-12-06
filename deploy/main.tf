@@ -134,14 +134,29 @@ resource "azurerm_function_app_flex_consumption" "func-splittie" {
     }
   }
 
+  auth_settings_v2 {
+    auth_enabled           = true
+    require_authentication = true
+
+    unauthenticated_action = "Return401"
+    default_provider       = "keycloak"
+
+    custom_oidc_v2 {
+      name                          = "keycloak"
+      client_id                     = var.oauth-keycloak-api-client-id
+      openid_configuration_endpoint = var.oauth-keycloak-api-configuration-endpoint
+    }
+
+    login {
+      token_store_enabled = true
+    }
+  }
+
   app_settings = merge(
     {
-      KeyVaultName = azurerm_key_vault.kv-splittie.name
+      KEYCLOAK_PROVIDER_AUTHENTICATION_SECRET = "@Microsoft.KeyVault(SecretUri=${azurerm_key_vault_secret.kvs-oauth-api-keycloak-client-secret.versionless_id})"
 
-      Authentication__DefaultScheme                  = "Bearer"
-      Authentication__Schemes__Bearer__Authority     = var.jwt-authority
-      Authentication__Schemes__Bearer__ValidAudience = var.jwt-audience
-      Authentication__Schemes__Bearer__ValidIssuer   = var.jwt-issuer
+      KeyVaultName = azurerm_key_vault.kv-splittie.name
 
       Database__Name = "splittie"
 

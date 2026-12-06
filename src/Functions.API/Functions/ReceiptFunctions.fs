@@ -8,7 +8,6 @@ open Domain
 open Domain.Repos
 open Domain.Settings
 open FsToolkit.ErrorHandling
-open Microsoft.AspNetCore.Authentication
 open Microsoft.AspNetCore.Http
 open Microsoft.AspNetCore.Mvc
 open Microsoft.Azure.Functions.Worker
@@ -21,7 +20,6 @@ type ReceiptFunctions
     storageClient: BlobServiceClient,
     imageOptions: IOptions<ImageSettings>,
     storageOptions: IOptions<StorageSettings>,
-    authService: IAuthenticationService,
     receiptRepo: IReceiptRepo,
     parser: IReceiptParser,
     logger: ILogger<ReceiptFunctions>
@@ -32,8 +30,8 @@ type ReceiptFunctions
   [<Function("CreateReceipt")>]
   member this.CreateReceipt([<HttpTrigger("post", Route = "receipts")>] request: HttpRequest) : Task<IActionResult> =
 
-    let handler: TokenUser -> Task<Result<Receipt.New, RequestError<string>>> =
-      fun user ->
+    let handler: UserId -> Task<Result<Receipt.New, RequestError<string>>> =
+      fun userId ->
         task {
           let receiptFile = request.Form.Files.GetFile("receipt") |> Option.ofObj
 
@@ -60,7 +58,7 @@ type ReceiptFunctions
               {
                 Id = ReceiptId(id)
                 FileName = blobName
-                UserId = user.UserId
+                UserId = userId
                 Date = System.DateTime.UtcNow
               }
 
@@ -72,18 +70,16 @@ type ReceiptFunctions
           | _ -> return "Bad mime type" |> OperationError |> Error
         }
 
-    validateUser authService request
-    |> TaskResult.bind handler
+    handler request.UserId
     |> Task.map (function
       | Ok receipt -> OkObjectResult receipt
-      | Error RequestError.Unauthorized -> UnauthorizedResult()
       | Error(RequestError.OperationError e) -> BadRequestObjectResult(e)
       | Error(RequestError.Validation errors) -> BadRequestObjectResult(errors))
 
   [<Function("GetReceipt")>]
   member this.GetReceipt([<HttpTrigger("get", Route = "receipts/{id}")>] request: HttpRequest, id: string) : Task<IActionResult> =
 
-    let handler: TokenUser -> Task<Result<Receipt, RequestError<unit>>> =
+    let handler: UserId -> Task<Result<Receipt, RequestError<unit>>> =
       fun _ ->
         task {
           let! receipt = receiptRepo.Get(ReceiptId id)
@@ -93,11 +89,9 @@ type ReceiptFunctions
           | None -> return () |> OperationError |> Error
         }
 
-    validateUser authService request
-    |> TaskResult.bind handler
+    handler request.UserId
     |> Task.map (function
       | Ok receipt -> OkObjectResult receipt
-      | Error RequestError.Unauthorized -> UnauthorizedResult()
       | Error(RequestError.OperationError()) -> NotFoundResult()
       | Error(RequestError.Validation errors) -> BadRequestObjectResult(errors))
 

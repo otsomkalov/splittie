@@ -2,7 +2,10 @@
 
 open System.Threading.Tasks
 
-type UserId = UserId of string
+type UserId =
+  | UserId of string
+
+  member this.Value = let (UserId value) = this in value
 
 type Friend = { Id: string; Name: string }
 

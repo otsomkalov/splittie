@@ -8,11 +8,6 @@
 
     "Image__SupportedMimeTypes__0": "image/jpeg",
 
-    "Authentication__DefaultScheme": "Bearer",
-    "Authentication__Schemes__Bearer__Authority": "<Authority>",
-    "Authentication__Schemes__Bearer__ValidAudience": "<ValidAudience>",
-    "Authentication__Schemes__Bearer__ValidIssuer": "<ValidIssuer>",
-
     "Storage__Container": "receipts",
     "Storage__Queue": "receipts",
 
