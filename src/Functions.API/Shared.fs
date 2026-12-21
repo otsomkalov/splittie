@@ -1,5 +1,6 @@
 ﻿module Functions.API.Shared
 
+open System
 open System.Text.Json.Serialization
 open Domain
 open Microsoft.AspNetCore.Http
@@ -28,4 +29,4 @@ type TokenResponse =
   }
 
 type HttpRequest with
-  member this.UserId = this.Headers["X-MS-CLIENT-PRINCIPAL-ID"] |> string |> UserId
+  member this.UserId = this.Headers["X-MS-CLIENT-PRINCIPAL-ID"] |> Guid.Parse |> UserId

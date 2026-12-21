@@ -6,6 +6,16 @@ open Domain
 open MongoDB.Bson.Serialization.Attributes
 
 [<CLIMutable>]
+type User =
+  {
+    Id: Guid
+  }
+
+  static member FromDomain(user: Domain.User) = { Id = user.Id.Value }
+
+  member this.ToDomain() : Domain.User = { Id = UserId this.Id }
+
+[<CLIMutable>]
 type Item =
   {
     Name: string
@@ -49,7 +59,7 @@ type Receipt =
     [<BsonId; BsonElement "_id">]
     Id: string
     Store: string
-    UserId: string
+    UserId: Guid
     Date: DateTime
     FileName: string
     Items: Item seq | null

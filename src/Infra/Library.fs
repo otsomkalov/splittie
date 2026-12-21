@@ -37,3 +37,21 @@ type ReceiptRepo
           collection.ReplaceOneAsync(filter, Entities.Receipt.FromDomain receipt, updateOptions)
           |> Task.ignore
       }
+
+type UserRepo(collection: IMongoCollection<Entities.User>) =
+  interface IUserRepo with
+    member this.Get(UserId id) =
+      let filter = Builders.Filter.Eq("_id", id)
+
+      collection.Find(filter).FirstOrDefaultAsync()
+      |> Task.map (Option.ofObj >> Option.map _.ToDomain())
+
+    member this.Save(user) =
+      task {
+        let updateOptions = ReplaceOptions(IsUpsert = true)
+        let filter = Builders.Filter.Eq("_id", user.Id.Value)
+
+        do!
+          collection.ReplaceOneAsync(filter, Entities.User.FromDomain user, updateOptions)
+          |> Task.ignore
+      }
