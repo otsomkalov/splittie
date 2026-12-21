@@ -5,7 +5,6 @@ module Functions.API.Startup
 open System
 open System.Net.Http
 open System.Reflection
-open System.Security.Claims
 open System.Text.Json
 open System.Text.Json.Serialization
 open Azure.Identity
@@ -58,18 +57,6 @@ let private configureServices (builder: FunctionsApplicationBuilder) =
 
   services.Configure<ImageSettings>(cfg.GetRequiredSection ImageSettings.SectionName)
   services.Configure<KeycloakSettings>(cfg.GetRequiredSection KeycloakSettings.SectionName)
-
-  services.AddHttpClient(
-    nameof SpltwisePaymentPlatformFactory,
-    fun (sp: IServiceProvider) (client: HttpClient) ->
-      let keycloakSettings = sp.GetRequiredService<IOptions<KeycloakSettings>>().Value
-
-      client.BaseAddress <- (Uri keycloakSettings.Domain)
-
-      ()
-  )
-
-  services.BuildSingleton<_, _, _>(splitwisePaymentPlatformFactory)
 
   services.AddMvcCore().AddJsonOptions(fun opts -> JSON.FsharpOptions.AddToJsonSerializerOptions opts.JsonSerializerOptions)
 
