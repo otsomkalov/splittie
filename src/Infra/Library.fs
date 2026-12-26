@@ -41,7 +41,7 @@ type ReceiptRepo
 type UserRepo(collection: IMongoCollection<Entities.User>) =
   interface IUserRepo with
     member this.Get(UserId id) =
-      let filter = Builders.Filter.Eq("_id", id)
+      let filter = Builders<Entities.User>.Filter.Eq(_.Id, id)
 
       collection.Find(filter).FirstOrDefaultAsync()
       |> Task.map (Option.ofObj >> Option.map _.ToDomain())
