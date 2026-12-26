@@ -9,9 +9,11 @@ type ReceiptId =
   member this.Value = let (ReceiptId id) = this in id
 
 type UserId =
-  | UserId of string
+  | UserId of Guid
 
   member this.Value = let (UserId id) = this in id
+
+type User = { Id: UserId }
 
 [<RequireQualifiedAccess>]
 module Receipt =

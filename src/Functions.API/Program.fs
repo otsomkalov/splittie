@@ -3,29 +3,45 @@ module Functions.API.Startup
 #nowarn "20"
 
 open System
-open System.Net.Http
 open System.Reflection
 open System.Text.Json
 open System.Text.Json.Serialization
 open Azure.Identity
+open Domain
+open Domain.Repos
 open Domain.Settings
 open Infra
 open Microsoft.Azure.Functions.Worker
 open Microsoft.Azure.Functions.Worker.Builder
+open Microsoft.Azure.Functions.Worker.Middleware
 open Microsoft.Extensions.Configuration
 open Microsoft.Extensions.DependencyInjection
 open Microsoft.Extensions.Hosting
 open Microsoft.Extensions.Logging
 open Microsoft.Extensions.Logging.ApplicationInsights
-open Microsoft.Extensions.Options
 open Parser.OpenAI
 open Shared
-open otsom.fs.Extensions.DependencyInjection
 
 [<RequireQualifiedAccess>]
 module KeyVault =
   [<Literal>]
   let KeyVaultName = "KeyVaultName"
+
+type EnsureUserMiddleware() =
+  interface IFunctionsWorkerMiddleware with
+    member this.Invoke(context, next) =
+      task {
+        match context.GetHttpContext() |> Option.ofObj with
+        | Some httpContext ->
+          let userRepo = context.InstanceServices.GetRequiredService<IUserRepo>()
+
+          match! userRepo.Get httpContext.Request.UserId with
+          | Some _ -> ()
+          | None -> do! userRepo.Save { Id = httpContext.Request.UserId }
+        | None -> ()
+
+        do! next.Invoke context
+      }
 
 let configureAppConfiguration (builder: FunctionsApplicationBuilder) =
   builder.Configuration.AddAzureKeyVault(
@@ -43,6 +59,8 @@ let configureLogging (builder: FunctionsApplicationBuilder) =
   builder
 
 let private configureFunctionsWebApp (builder: FunctionsApplicationBuilder) =
+  builder.UseMiddleware<EnsureUserMiddleware>()
+
   builder.Services.Configure<JsonSerializerOptions>(fun opts -> JSON.FsharpOptions.AddToJsonSerializerOptions opts)
 
   builder
