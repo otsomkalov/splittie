@@ -49,7 +49,7 @@ type UserRepo(collection: IMongoCollection<Entities.User>) =
     member this.Save(user) =
       task {
         let updateOptions = ReplaceOptions(IsUpsert = true)
-        let filter = Builders.Filter.Eq("_id", user.Id.Value)
+        let filter = Builders<Entities.User>.Filter.Eq(_.Id, id)
 
         do!
           collection.ReplaceOneAsync(filter, Entities.User.FromDomain user, updateOptions)
