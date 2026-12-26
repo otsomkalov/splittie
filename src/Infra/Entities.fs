@@ -9,7 +9,7 @@ open MongoDB.Bson.Serialization.Attributes
 [<CLIMutable>]
 type User =
   {
-    [<BsonGuidRepresentation(GuidRepresentation.Standard)>]
+    [<BsonId; BsonElement "_id"; BsonGuidRepresentation(GuidRepresentation.Standard)>]
     Id: Guid
   }
 
