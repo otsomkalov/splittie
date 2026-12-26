@@ -35,7 +35,9 @@ let addInfra (cfg: IConfiguration) (services: IServiceCollection) =
   services.BuildSingleton<IMongoClient, IConfiguration>(configureMongoClient)
   services.BuildSingleton<IMongoDatabase, IOptions<DatabaseSettings>, IMongoClient>(configureMongoDatabase)
   services.BuildSingleton<IMongoCollection<Entities.Receipt>, IMongoDatabase>(fun db -> db.GetCollection "receipts")
+  services.BuildSingleton<IMongoCollection<Entities.User>, IMongoDatabase>(fun db -> db.GetCollection "users")
   services.BuildSingleton<BlobServiceClient, IConfiguration>(configureStorageClient)
   services.BuildSingleton<QueueServiceClient, IConfiguration>(configureQueueClient)
 
   services.AddSingleton<IReceiptRepo, ReceiptRepo>()
+  services.AddSingleton<IUserRepo, UserRepo>()

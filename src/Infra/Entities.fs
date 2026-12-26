@@ -3,7 +3,19 @@ module Infra.Entities
 
 open System
 open Domain
+open MongoDB.Bson
 open MongoDB.Bson.Serialization.Attributes
+
+[<CLIMutable>]
+type User =
+  {
+    [<BsonId; BsonElement "_id"; BsonGuidRepresentation(GuidRepresentation.Standard)>]
+    Id: Guid
+  }
+
+  static member FromDomain(user: Domain.User) = { Id = user.Id.Value }
+
+  member this.ToDomain() : Domain.User = { Id = UserId this.Id }
 
 [<CLIMutable>]
 type Item =
@@ -49,7 +61,8 @@ type Receipt =
     [<BsonId; BsonElement "_id">]
     Id: string
     Store: string
-    UserId: string
+    [<BsonGuidRepresentation(GuidRepresentation.Standard)>]
+    UserId: Guid
     Date: DateTime
     FileName: string
     Items: Item seq | null
