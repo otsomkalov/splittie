@@ -18,6 +18,7 @@ open Microsoft.Extensions.Configuration
 open Microsoft.JSInterop
 open Bolero.Web.Repos
 open Shared
+open Shared.Api
 
 [<CLIMutable>]
 type UploadReceiptResponse = { Id: string }
@@ -81,10 +82,14 @@ type APIAuthorizationMessageHandler(accessTokenProvider: IAccessTokenProvider, n
 
 let configureHttpClient (serviceProvider: IServiceProvider) (client: HttpClient) =
   let cfg = serviceProvider.GetRequiredService<IConfiguration>()
+  let env = serviceProvider.GetRequiredService<IWebAssemblyHostEnvironment>()
 
   client.BaseAddress <- Uri(cfg["API:Url"])
 
   client.DefaultRequestHeaders.Add("x-functions-key", cfg["API:Key"])
+
+  if env.IsDevelopment() then
+    client.DefaultRequestHeaders.Add(CustomHeaders.UserId, cfg["API:UserId"])
 
   ()
 
@@ -101,8 +106,10 @@ builder.Services.AddOidcAuthentication(fun options ->
 builder.Services.AddScoped<APIAuthorizationMessageHandler>()
 
 builder.Services.AddScoped<IEnv, Env>()
+builder.Services.AddScoped<IApiClient, ApiClient>()
 
 builder.Services.AddHttpClient(nameof Env, configureHttpClient).AddHttpMessageHandler<APIAuthorizationMessageHandler>()
+builder.Services.AddHttpClient(nameof ApiClient, configureHttpClient).AddHttpMessageHandler<APIAuthorizationMessageHandler>()
 
 builder.Logging.SetMinimumLevel(LogLevel.Information)
 

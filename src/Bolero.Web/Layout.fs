@@ -30,9 +30,9 @@ module internal HeaderLinks =
 
         navLink NavLinkMatch.All {
           attr.``class`` "nav-link"
-          attr.href "receipts/new"
+          attr.href "/receipts"
 
-          "New Receipt"
+          "Receipts"
         }
       }
     }
@@ -106,7 +106,8 @@ module internal Header =
         a {
           attr.``class`` "navbar-brand"
           attr.href "/"
-          "GlovoSplit"
+
+          "Splittie"
         }
 
         button {

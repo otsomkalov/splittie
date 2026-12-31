@@ -55,6 +55,11 @@ type Fee =
       Amount = this.Amount
     }
 
+type ReceiptStatus =
+  | New = 0
+  | Parsed = 1
+  | Unparsed = 2
+
 [<CLIMutable; BsonIgnoreExtraElements>]
 type Receipt =
   {
@@ -67,6 +72,7 @@ type Receipt =
     FileName: string
     Items: Item seq | null
     Fees: Fee seq | null
+    Status: ReceiptStatus
   }
 
   static member FromDomain(receipt: Domain.Receipt) =
@@ -79,6 +85,7 @@ type Receipt =
         FileName = receipt.FileName
         Items = null
         Fees = null
+        Status = ReceiptStatus.New
       }
 
     let parsedFromDomain (receipt: Receipt.Parsed) : Receipt =
@@ -90,6 +97,7 @@ type Receipt =
         FileName = receipt.FileName
         Items = receipt.Items |> List.map Item.FromDomain
         Fees = receipt.Fees |> List.map Fee.FromDomain
+        Status = ReceiptStatus.Parsed
       }
 
     let unparsedFromDomain (receipt: Receipt.Unparsed) =
@@ -101,6 +109,7 @@ type Receipt =
         FileName = receipt.FileName
         Items = null
         Fees = null
+        Status = ReceiptStatus.Unparsed
       }
 
     match receipt with
@@ -109,8 +118,8 @@ type Receipt =
     | Unparsed unparsed -> unparsedFromDomain unparsed
 
   member this.ToDomain() : Domain.Receipt =
-    match this with
-    | { Items = items; Fees = fees } when not (isNull items || isNull fees) ->
+    match this.Status with
+    | ReceiptStatus.Parsed ->
       Parsed
         {
           Id = ReceiptId this.Id
@@ -118,11 +127,19 @@ type Receipt =
           FileName = this.FileName
           UserId = UserId this.UserId
           Date = this.Date
-          Items = items |> Seq.map _.ToDomain() |> List.ofSeq
-          Fees = fees |> Seq.map _.ToDomain() |> List.ofSeq
+          Items = this.Items |> Seq.map _.ToDomain() |> List.ofSeq
+          Fees = this.Fees |> Seq.map _.ToDomain() |> List.ofSeq
         }
-    | _ ->
+    | ReceiptStatus.New ->
       New
+        {
+          Id = ReceiptId this.Id
+          FileName = this.FileName
+          UserId = UserId this.UserId
+          Date = this.Date
+        }
+    | ReceiptStatus.Unparsed ->
+      Unparsed
         {
           Id = ReceiptId this.Id
           FileName = this.FileName
