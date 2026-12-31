@@ -12,6 +12,8 @@ open Domain
 open Elmish
 open Microsoft.AspNetCore.Components
 open Microsoft.AspNetCore.Components.Forms
+open Microsoft.AspNetCore.Components.Routing
+open Shared.Api
 
 type PersonId =
   | PersonId of string
@@ -22,6 +24,107 @@ type Person = { Id: PersonId; Name: string }
 
 [<RequireQualifiedAccess>]
 module Receipt =
+
+  [<RequireQualifiedAccess>]
+  module List =
+
+    module ReceiptCard =
+      let view receipt =
+        div {
+          attr.``class`` "col"
+
+          div {
+            attr.``class`` "card h-100"
+
+            img { attr.``class`` "card-img-top" }
+
+
+            div {
+              attr.``class`` "card-body"
+
+              h4 {
+                attr.``class`` "card-title"
+
+                cond receipt (function
+                  | Parsed r ->
+                    h4 {
+                      navLink NavLinkMatch.All {
+                        attr.href $"receipts/{r.Id.Value}"
+
+                        text r.Store
+                      }
+                    }
+                  | _ -> text String.Empty)
+              }
+
+              span {
+                let colorStyle =
+                  match receipt with
+                  | New _ -> "text-bg-secondary"
+                  | Unparsed _ -> "text-bg-danger"
+                  | Parsed _ -> "text-bg-warning"
+
+                attr.``class`` $"badge {colorStyle}"
+
+                match receipt with
+                | New _ -> "New"
+                | Parsed _ -> "Parsed"
+                | Unparsed _ -> "Unparsed"
+              }
+            }
+
+            div {
+              attr.``class`` "card-footer"
+
+              receipt.Date.ToString("dd/MM/yy")
+            }
+          }
+        }
+
+    type Model = AsyncOp<ListReceiptsResponse>
+
+    type Message = ReceiptsLoaded of ListReceiptsResponse
+
+    let init (apiClient: IApiClient) =
+      fun _ -> AsyncOp.Loading, Cmd.OfTask.perform apiClient.ListReceipts { Page = 1; Size = 10 } ReceiptsLoaded
+
+    let update (message: Message) (model: Model) : Model * Cmd<Message> =
+      match message with
+      | ReceiptsLoaded receipts -> AsyncOp.Finished receipts, Cmd.none
+
+    let view (model: Model) (dispatch) =
+      concat {
+        div {
+          attr.``class`` "row justify-content-between"
+
+          div {
+            attr.``class`` "col-lg"
+
+            h1 { text "Receipts" }
+          }
+
+          div {
+            attr.``class`` "col-lg-2 justify-content-end"
+
+            navLink NavLinkMatch.All {
+              attr.``class`` "btn btn-success"
+
+              attr.href "/receipts/new"
+
+              text "New Receipt"
+            }
+          }
+        }
+
+        cond model (function
+          | AsyncOp.Loading -> Loading.render
+          | AsyncOp.Finished receipts ->
+            div {
+              attr.``class`` "row row-cols-1 row-cols-md-2 row-cols-lg-3 g-2"
+
+              forEach receipts ReceiptCard.view
+            })
+      }
 
   [<RequireQualifiedAccess>]
   module New =
@@ -546,7 +649,7 @@ module Receipt =
 
     let view model dispatch =
       match model.Grid with
-      | None -> Loading.render () dispatch
+      | None -> Loading.render
       | Some grid ->
         div {
           attr.``class`` "d-flex flex-column gap-1"

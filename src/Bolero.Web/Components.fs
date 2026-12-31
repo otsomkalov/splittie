@@ -15,6 +15,7 @@ open Microsoft.AspNetCore.Components.Web
 open Microsoft.AspNetCore.Components.WebAssembly.Authentication
 open Microsoft.AspNetCore.Components.WebAssembly.Hosting
 open Microsoft.Extensions.Logging
+open Shared.Api
 
 [<Route("")>]
 type Home() =
@@ -28,6 +29,14 @@ type NewReceipt(env: IEnv, navManager: NavigationManager) =
 
   override this.Program =
     Program.mkProgram Receipt.New.init (Receipt.New.update navManager env) Receipt.New.view
+    |> Program.withConsoleTrace
+
+[<Authorize; Route("receipts")>]
+type Receipts(apiClient: IApiClient) =
+  inherit ProgramComponent<Receipt.List.Model, Receipt.List.Message>()
+
+  override this.Program =
+    Program.mkProgram (Receipt.List.init apiClient) (Receipt.List.update) Receipt.List.view
     |> Program.withConsoleTrace
 
 [<Authorize; Route("receipts/{receiptId}")>]

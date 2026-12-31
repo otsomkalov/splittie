@@ -5,7 +5,7 @@ open Bolero.Html
 
 [<RequireQualifiedAccess>]
 module Loading =
-  let render () _ =
+  let render =
     div {
       attr.``class`` "d-flex flex-column align-items-center justify-content-center vh-100"
 

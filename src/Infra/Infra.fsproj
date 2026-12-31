@@ -10,14 +10,15 @@
     <Compile Include="Library.fs"/>
     <Compile Include="Settings.fs" />
     <Compile Include="Startup.fs" />
+    <Compile Include="Mappings.fs" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Azure.Storage.Blobs" Version="12.30.2" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="11.0.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="11.0.1" />
     <PackageReference Include="Azure.Storage.Queues" Version="12.28.2" />
-    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="11.0.0" />
-    <PackageReference Include="MongoDB.Driver" Version="3.14.1" />
+    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="11.0.1" />
+    <PackageReference Include="MongoDB.Driver" Version="3.14.2" />
     <PackageReference Include="otsom.fs.Extensions.DependencyInjection" Version="0.2.1" />
   </ItemGroup>
 

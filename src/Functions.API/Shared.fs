@@ -4,6 +4,7 @@ open System
 open System.Text.Json.Serialization
 open Domain
 open Microsoft.AspNetCore.Http
+open Shared.Api
 
 type ValidationError = { Member: string; Error: string }
 
@@ -29,4 +30,4 @@ type TokenResponse =
   }
 
 type HttpRequest with
-  member this.UserId = this.Headers["X-MS-CLIENT-PRINCIPAL-ID"] |> Guid.Parse |> UserId
+  member this.UserId = this.Headers[CustomHeaders.UserId] |> Guid.Parse |> UserId

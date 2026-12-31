@@ -30,9 +30,9 @@ module internal HeaderLinks =
 
         navLink NavLinkMatch.All {
           attr.``class`` "nav-link"
-          attr.href "receipts/new"
+          attr.href "/receipts"
 
-          "New Receipt"
+          "Receipts"
         }
       }
     }

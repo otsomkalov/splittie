@@ -8,12 +8,16 @@ open Domain
 open Domain.Repos
 open Domain.Settings
 open FsToolkit.ErrorHandling
+open Infra
+open Infra.Mappings
 open Microsoft.AspNetCore.Http
 open Microsoft.AspNetCore.Mvc
 open Microsoft.Azure.Functions.Worker
 open Microsoft.Extensions.Logging
 open Microsoft.Extensions.Options
 open Functions.API.Shared
+open MongoDB.Driver
+open Shared.Api
 
 type ReceiptFunctions
   (
@@ -22,10 +26,27 @@ type ReceiptFunctions
     storageOptions: IOptions<StorageSettings>,
     receiptRepo: IReceiptRepo,
     parser: IReceiptParser,
+    receiptsCollection: IMongoCollection<Entities.Receipt>,
     logger: ILogger<ReceiptFunctions>
   ) =
   let imageSettings = imageOptions.Value
   let storageSettings = storageOptions.Value
+
+  [<Function("ListReceipts")>]
+  member this.ListReceipts
+    ([<HttpTrigger("get", Route = "receipts")>] request: HttpRequest, [<FromQuery>] body: ListReceiptsRequest)
+    : Task<IActionResult> =
+    let handler =
+      fun (userId: UserId) ->
+        task {
+          let filter = Builders<Entities.Receipt>.Filter.Eq(_.UserId, userId.Value)
+
+          return!
+            receiptsCollection.Find(filter).SortByDescending(_.Date).ToListAsync()
+            |> Task.map (Seq.map ReceiptListItemResponse.FromEntity)
+        }
+
+    handler request.UserId |> Task.map (fun v -> OkObjectResult v :> IActionResult)
 
   [<Function("CreateReceipt")>]
   member this.CreateReceipt([<HttpTrigger("post", Route = "receipts")>] request: HttpRequest) : Task<IActionResult> =
@@ -62,7 +83,7 @@ type ReceiptFunctions
                 Date = System.DateTime.UtcNow
               }
 
-            do! receiptRepo.Save(New newReceipt)
+            do! receiptRepo.Save(Receipt.New newReceipt)
 
             do! receiptRepo.QueueParsing newReceipt
 
@@ -104,7 +125,7 @@ type ReceiptFunctions
       let! receipt = receiptRepo.Get(ReceiptId request.Id)
 
       match receipt with
-      | Some(New newReceipt) ->
+      | Some(Receipt.New newReceipt) ->
         let blob = container.GetBlobClient newReceipt.FileName
 
         let sasUri =
@@ -125,7 +146,7 @@ type ReceiptFunctions
               Fees = parseResult.Fees
             }
 
-          do! receiptRepo.Save(Parsed parsedReceipt)
+          do! receiptRepo.Save(Receipt.Parsed parsedReceipt)
 
           return ()
         | Error _ ->
@@ -137,7 +158,7 @@ type ReceiptFunctions
               Date = newReceipt.Date
             }
 
-          do! receiptRepo.Save(Unparsed unparsedReceipt)
+          do! receiptRepo.Save(Receipt.Unparsed unparsedReceipt)
 
           return ()
       | _ ->
