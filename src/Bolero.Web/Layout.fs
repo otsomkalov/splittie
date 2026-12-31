@@ -106,7 +106,8 @@ module internal Header =
         a {
           attr.``class`` "navbar-brand"
           attr.href "/"
-          "GlovoSplit"
+
+          "Splittie"
         }
 
         button {

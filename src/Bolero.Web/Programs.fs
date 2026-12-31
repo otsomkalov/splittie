@@ -103,16 +103,12 @@ module Receipt =
             h1 { text "Receipts" }
           }
 
-          div {
-            attr.``class`` "col-lg-2 justify-content-end"
+          navLink NavLinkMatch.All {
+            attr.``class`` "btn btn-success align-self-center col-lg-2"
 
-            navLink NavLinkMatch.All {
-              attr.``class`` "btn btn-success"
+            attr.href "/receipts/new"
 
-              attr.href "/receipts/new"
-
-              text "New Receipt"
-            }
+            text "New Receipt"
           }
         }
 
@@ -120,7 +116,7 @@ module Receipt =
           | AsyncOp.Loading -> Loading.render
           | AsyncOp.Finished receipts ->
             div {
-              attr.``class`` "row row-cols-1 row-cols-md-2 row-cols-lg-3 g-2"
+              attr.``class`` "row row-cols-1 row-cols-md-2 row-cols-lg-3 mt-2 g-1"
 
               forEach receipts ReceiptCard.view
             })

@@ -140,7 +140,11 @@ type ReceiptFunctions
               Id = newReceipt.Id
               Store = parseResult.Store
               UserId = newReceipt.UserId
-              Date = parseResult.Date
+              Date =
+                if parseResult.Date > newReceipt.Date then
+                  newReceipt.Date
+                else
+                  parseResult.Date
               FileName = newReceipt.FileName
               Items = parseResult.Items
               Fees = parseResult.Fees
