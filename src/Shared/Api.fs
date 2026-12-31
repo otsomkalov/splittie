@@ -30,10 +30,10 @@ type ReceiptListItemResponse =
   | Unparsed of UnparsedReceiptListItemResponse
 
   member this.Date =
-     match this with
-     | New receipt -> receipt.Date
-     | Parsed receipt -> receipt.Date
-     | Unparsed receipt -> receipt.Date
+    match this with
+    | New receipt -> receipt.Date
+    | Parsed receipt -> receipt.Date
+    | Unparsed receipt -> receipt.Date
 
 type ListReceiptsResponse = ReceiptListItemResponse list
 
